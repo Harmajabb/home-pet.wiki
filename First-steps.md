@@ -82,9 +82,12 @@ None of those applications are about pets. Some that I've found are about pet ga
 
 * [Un animal m'attend chez moi (a pet is waiting for me at home)](https://savoir-animal.fr/anticiper-la-prise-en-charge-des-animaux-domestiques-dans-les-situations-durgence/) - There are some local systems, like in Montreuil (Île-de-France region) and Paris, where people in these cities have a card on which you can put your pet's information and who to contact if needed. It's called "Un animal m'attend chez moi," but it's not always efficient. Let me ask a question: how many times have you gone out without your wallet, thinking it would only be 2 minutes outside? Everything can happen in those two minutes...
 * There's a possibility to fill in your medical information and your emergency contact in your phone's settings. You can see this in the image below: 
-![phone parameters for safety and emergency](https://i23.servimg.com/u/f23/20/65/08/61/emerge10.jpg)
+
+<img src="https://i23.servimg.com/u/f23/20/65/08/61/emerge10.jpg" alt="phone parameters for safety and emergency" width="400">
+
 * There's a tag you can stick on your door for when there's a fire in your apartment, so firemen can see there are animals inside. You can see this in the image below: 
-![a door from a flat where you can see a pet tag on it with its informations](https://i23.servimg.com/u/f23/20/65/08/61/emerge11.jpg) 
+
+<img src="https://i23.servimg.com/u/f23/20/65/08/61/emerge11.jpg" alt="a door from a flat where you can see a pet tag on it with its informations" width="400">
 
 ### My idea versus their solutions
 
