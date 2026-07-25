@@ -51,7 +51,7 @@ In this web application, you can find these functionalities in order of must hav
 ### Must have
 * Authentication page: As a user, I want to authenticate in order to check my dashboard, add a new pet, modify my trusted person...
 * Subscription page: As a new user, I want to subscribe to this webapp in order to add my pet, my trusted person, my veterinarian...
-* Dashboard page: As a user, I want to check, in one page, quick information about my pet, my personal information, my pet's health notebook, veterinarian information and trusted person information, so that I can click through to another page and see if I can correct it.
+* Dashboard page: As a user, I want to check, in one page, quick information about my pet, my personal information, the location of my pet's health notebook, veterinarian information and trusted person information, so that I can click through to another page and see if I can correct it.
 * Pet page: As a user, I want to add, edit, delete and read my pet's information, or another pet that I've just gotten, in order to manage the information I've given.
 * Personal information: As a user, I want to add, edit, delete and read my personal information, such as my address, my name, my phone number. There's my trusted person's information (where I can find only his phone number, or his quick profile if he's subscribed to the webapp) and also my veterinarian's information (where I can find where his practice is, his phone number) in order to manage the information I've given.
 * Legal information: As a user, I want to understand how my personal data is used in order to protect my personal data.
@@ -69,7 +69,7 @@ In this web application, you can find these functionalities in order of must hav
 
 ## Comparaison with existing apps
 
-It's very important to see if my webapp has similarities with others, but let me be clear: no. There are some check-in-alive applications and physical devices for pets, but not the combination of the two together with a pet health notebook. That's my starting point.
+It's very important to see if my webapp has similarities with others, but let me be clear: no. There are some check-in-alive applications and physical devices for pets, but not the combination of the two together with a physical location of the pet health notebook. That's my starting point.
 
 ### Check-in Alive application
 * [Snug Safety](https://www.snugsafe.com) -  it does a daily check-in and sends a notification to the emergency contacts with the location of the unresponsive person. 
