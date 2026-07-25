@@ -5,7 +5,7 @@ Welcome to home-pet (not a definitive name), a web application for my studies. I
 * its theme
 * its functionalities 
 
-## what is it?
+## What is it?
 
 Do you have a pet? Have you ever wondered what would happen if you got into a car crash? That you were being kidnapped? And so on, for all the other catastrophic situations where your pet is left alone at home? That pet who's waiting for you to return, who doesn't understand why you're not coming back? Why no other human is coming into its home?
 
@@ -19,12 +19,12 @@ Very simple: if the webapp doesn't see you connect within 48 hours, it will send
 
 But in case the owner is going on holiday, he can go on the webapp and say 'I'm on holiday': it will put the account on break (the user will still have access, but it will stop the alert process if there's no connection within those 48 hours). But if the owner forgets to do this, he can click the link "Are you on holiday? Click here" from an SMS sent to him. 
 
-## who is concerned?
+## Who is concerned?
 
 The target is people who have a pet, which can be a rabbit, a cat, a dog, a fish...
 I've talked with friends and family about the issue of what happens if something happens to us, like a car crash and somehow we lose our wallet, which contains our information and the phone is badly damaged... No one will know that this person has a pet waiting at home.
 
-## what its will have?
+## What its will have?
 
 In this web application, you will have:
 * a homepage which explains the concept of Home Pet. 
@@ -44,7 +44,7 @@ In case a trusted person no longer wants to be a trusted person, she can deactiv
 
 I still have to think about the case where a trusted person is also a member of Home Pet: I will give the possibility to link them but no one will have access to the profile.
 
-## what its functionalities 
+## What its functionalities 
 
 In this web application, you can find these functionalities in order of must have / should have / could have below:
 
@@ -111,3 +111,20 @@ Why would someone use my application instead of using a paper card (for free!) i
 |---|---|---|
 | **Internal** | **Strengths**<br>• How its respect the RGPD's laws<br>• It's the pet the first concerned<br>• it's the first online project centered about the well-being of the pet | **Weaknesses**<br>• It's a student project with only one person in it, there may be no real production. This is a risk.<br>• It depend of only one external service (for sending SMS), so if it's down, I won't have another solution.<br>• Only one trusted person, if this trusted person isn't available, then the chain of help will be broken.<br>• it can be expensive if I got further than the free trial for the SMS, the deployment, the price of the HTTP address. |
 | **External** | **Opportunities**<br>• No direct competitor (there's no web app or something very close of those ideas)<br>• Much people care about their pet and they're able to put some money for them because they're considering them as a family member ([source](https://www.ladepeche.fr/2026/05/15/les-depenses-senvolent-les-francais-prets-a-se-priver-pour-leurs-chiens-et-chats-13370183.php))<br>• People are caring a lot about their personal data and likes website who are really transparent with it.<br>• Veterinarian, associations, mayor's house will be very interrested about this webApp and can relay it. | **Threats**<br>• the update of RGPD.<br>• the big name like Amazon can make this same idea of the webapp then will easily have clients for it. |
+
+## Personas 
+
+### Julie
+
+Julie is a young person, 30 years old, and quite comfortable with the internet. She's often away from home and is someone who realizes that danger is everywhere around her, that an accident can happen quickly. She's eco-anxious and single, her cat is everything to her, and she thinks about its well-being as a priority, to the point that she adapted the purchase of a vacuum cleaner for a robot vacuum so that it wouldn't be aggressive on the ears... She's frustrated because she doesn't want to put her personal information on her front door in case something happened to her and no one in the neighborhood saw her. She gave spare keys to her family, but still. She would use HomePet to ease her mind, and what could hold her back is having to report that she's still alive every 48 hours, and she's far from imagining that HomePet has already taken this friction into account and simply sends her a check-in with an SMS and a login link to make sure everything's okay.
+**Purpose of this persona:** UX clarification
+
+### Elise
+
+Elise is an elderly person, owner of a small, quite cute dog. Her children live too far away geographically and don't come visit her often. She regularly walks Patty, her dog, and she's an elderly person, so vulnerable to many things. She struggles with the internet, so she wouldn't go on HomePet, being one of the victims of the digital divide. (This is an intentional anti-persona, to show that it doesn't reach every target, yes. I fully accept that this is out of scope.)
+**Purpose of this persona:** target delimitation
+
+### Félix 
+
+Félix is an isolated person, also disabled, and he doesn't have a trusted person to leave his pet with outside of the association he adopted it from. So he would have used HomePet, which he discovered through a person from an association (who is generally the trusted person designated by default), to make sure the association could step in if something happened to him, so that his rabbit wouldn't lack anything even when he's no longer there for him. Félix wouldn't dare ask that person to be his trusted person because of his crippling shyness, on top of having to create an account; he doesn't know if the application is accessible for him as a person with a disability.
+**Purpose of this persona:** accessibility thought through from the conception stage
