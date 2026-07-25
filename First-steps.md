@@ -117,14 +117,17 @@ Why would someone use my application instead of using a paper card (for free!) i
 ### Julie
 
 Julie is a young person, 30 years old, and quite comfortable with the internet. She's often away from home and is someone who realizes that danger is everywhere around her, that an accident can happen quickly. She's eco-anxious and single, her cat is everything to her, and she thinks about its well-being as a priority, to the point that she adapted the purchase of a vacuum cleaner for a robot vacuum so that it wouldn't be aggressive on the ears... She's frustrated because she doesn't want to put her personal information on her front door in case something happened to her and no one in the neighborhood saw her. She gave spare keys to her family, but still. She would use HomePet to ease her mind, and what could hold her back is having to report that she's still alive every 48 hours, and she's far from imagining that HomePet has already taken this friction into account and simply sends her a check-in with an SMS and a login link to make sure everything's okay.
+
 **Purpose of this persona:** UX clarification
 
 ### Elise
 
 Elise is an elderly person, owner of a small, quite cute dog. Her children live too far away geographically and don't come visit her often. She regularly walks Patty, her dog, and she's an elderly person, so vulnerable to many things. She struggles with the internet, so she wouldn't go on HomePet, being one of the victims of the digital divide. (This is an intentional anti-persona, to show that it doesn't reach every target, yes. I fully accept that this is out of scope.)
+
 **Purpose of this persona:** target delimitation
 
 ### Félix 
 
 Félix is an isolated person, also disabled, and he doesn't have a trusted person to leave his pet with outside of the association he adopted it from. So he would have used HomePet, which he discovered through a person from an association (who is generally the trusted person designated by default), to make sure the association could step in if something happened to him, so that his rabbit wouldn't lack anything even when he's no longer there for him. Félix wouldn't dare ask that person to be his trusted person because of his crippling shyness, on top of having to create an account; he doesn't know if the application is accessible for him as a person with a disability.
+
 **Purpose of this persona:** accessibility thought through from the conception stage
