@@ -53,15 +53,19 @@ I did not explain from the start, I said that "imagine that you discover Pet Hom
 
 ## Connexion and Dashboard page. 
 <img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa20.jpg" width="45%" alt="wireframe connexion page"> <img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa23.jpg" width="45%" alt="wireframe dashboard">
+
 **changes made:** explicites title and words on connexion page and we can easily see the subscription page. On the dashboard page, I added the purple sticker, and explicites buttons.
 
 ## Pet and trusted/veterinarian page
-<img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa22.jpg" width="45%" alt="wireframe my pet page"> <img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa21.jpg" width="45%" alt="wireframe trusted person and veterinarian">
+<img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa25.jpg" width="45%" alt="wireframe my pet page"> <img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa21.jpg" width="45%" alt="wireframe trusted person and veterinarian">
+
 **changes made:** I added the health notebook, moved the edit/delete button left on the H1 title on the my pet page. On the trusted person and veterinarian page I added explicits buttons, and explicit titles. 
 
 ## Add a trusted person page.
-<img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa24.jpg" width="45%" alt="wireframe add a trusted person page"> 
+<img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa24.jpg" width="45%" alt="wireframe add a trusted person page">
+ 
 **changes made:** explicits fields and button. I decided to not put the UX button which said that _"the SMS has been sent"_
 
 
 ### Mini-test with 3 persons 
+underco'
