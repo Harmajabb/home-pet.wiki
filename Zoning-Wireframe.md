@@ -46,3 +46,22 @@ I did not explain from the start, I said that "imagine that you discover Pet Hom
 * **Missing link add trusted person on dashboard** it should be good to know how to get on the add trusted person page, and 6 people asked me how to get there from the dashboard and I explained that it will have a link to add the trusted person if they're a new user or an user that still doesn't have a trusted person. I will add two conditional states, like one showing the existing trusted person's infos with an "_voir_" button and an empty state showing '_pas de personne de confiance_' with an add button.
 * **the "personne de confiance" on the navbar that I have to change.** Why ? Because the word is too long and there's not only a trusted person on this page, but a veterinarian. So I have to find a neutral word for this: I thought about "_aidants / mes aidants_" or "_soutien/mes soutiens_" and I ran a follow-up mini-test with 3 available people (on 10 while the 7 weren't available), they prefers "soutien/mes soutiens" because "aidants/mes aidants" can be confusing, because it associated with help person with disabled/sick person. 10 people knew how to go to the trusted person page by the dashboard and not on the navbar because "_personne de confiance_" were to long to read for them.
 * **More page of the wireframe** Testers (7 people on 10) wanted to see more UX detail/intermediate screens (example: confirmation steps like _"the SMS has been sent!"_), not additional functional pages.
+
+## Corrected wireframes
+**note:** the purple paper on the dashboard is a sticker for when the user is a new member of home pet
+**On all the page:** I corrected the "soutien" which replaced the "personne de confiance". I added more explicit word on the buttons.
+
+## Connexion and Dashboard page. 
+<img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa20.jpg" width="45%" alt="wireframe connexion page"> <img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa23.jpg" width="45%" alt="wireframe dashboard">
+**changes made:** explicites title and words on connexion page and we can easily see the subscription page. On the dashboard page, I added the purple sticker, and explicites buttons.
+
+## Pet and trusted/veterinarian page
+<img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa22.jpg" width="45%" alt="wireframe my pet page"> <img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa21.jpg" width="45%" alt="wireframe trusted person and veterinarian">
+**changes made:** I added the health notebook, moved the edit/delete button left on the H1 title on the my pet page. On the trusted person and veterinarian page I added explicits buttons, and explicit titles. 
+
+## Add a trusted person page.
+<img src="https://i77.servimg.com/u/f77/19/56/54/71/whatsa24.jpg" width="45%" alt="wireframe add a trusted person page"> 
+**changes made:** explicits fields and button. I decided to not put the UX button which said that _"the SMS has been sent"_
+
+
+### Mini-test with 3 persons 
