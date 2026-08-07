@@ -67,5 +67,8 @@ I did not explain from the start, I said that "imagine that you discover Pet Hom
 **changes made:** explicits fields and button. I decided to not put the UX button which said that _"the SMS has been sent"_
 
 
-### Mini-test with 3 persons 
-underco'
+### Mini-test with 3 persons (from initial testers, 2 were available on those 10 people, one was my classmate who hasn't tested at all and made an interresting suggestion). 
+* They can see the button "voir" on the dashboard and quickly they understand that it helps to see the detailled informations in another page. 3 on 3 knows that it's for check, update and delete the details. 
+* They know that if they're a new user, they can add a trusted person, a veterinarian, their pets... 
+* 3 on 3 have easily found the pet's health notebook.
+* My classmate has suggested on the dashboard page that I should add h2 title, like "_mon animal_" "_soutien_" like it will be easy to connect with the words on the navbar. I identified that it could be an UX improvment.
