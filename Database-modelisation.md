@@ -8,7 +8,7 @@ Outil utilisé pour les schémas: Looping.
  
 1. **Dictionnaire de données** (tableur) : toutes les données de l'application, regroupées par entité, avec leur description, leur type générique, leur identifiant, leur caractère obligatoire ou non, leurs contraintes et de vrais exemples.
 2. **MCD** (modèle conceptuel de données) : entités, relations, cardinalités, identifiants et contraintes.
-3. **MLD-R** (modèle logique) et **script SQL** : générés depuis le MCD avec Looping, puis relus et remis aux normes selon le SgBDD choisi.
+3. **MLD-R** (modèle logique) et **script SQL** : générés depuis le MCD avec Looping, puis relus et remis aux normes selon le SGBD choisi.
 Les vrais exemples dans le dictionnaire m'ont aidée à trouver des erreurs (redondances, mauvais types, identifiants qui n'étaient pas uniques).
  
 ## 2. Dictionnaire de données
@@ -116,7 +116,7 @@ J'avais d'abord pensé à une table séparée pour l'alerte. C'était du surengi
 - *Choix:* l'animal est identifié par **son prénom et son propriétaire** (identifiant relatif, noté (R)). Le prénom n'est unique que parmi les animaux d'un même propriétaire.
 
 ### Personne de confiance: plusieurs par utilisateur, identifiée par son téléphone
-- Un utilisateur peut avoir plusieurs personnes de confiance (je dois mettre à jour mon wiki sur ce point dans la partie First Steps). Une personne de confiance n'existe pas sans l'utilisateur qui l'a ajoutée (identifiant relatif). Ainsi, Yolande, mère de deux utilisateurs, a une ligne pour chacun.
+- Un utilisateur peut avoir plusieurs personnes de confiance. Une personne de confiance n'existe pas sans l'utilisateur qui l'a ajoutée (identifiant relatif). Ainsi, Yolande, mère de deux utilisateurs, a une ligne pour chacun.
 - *Identifiant :* utilisateur + numéro de téléphone, car le téléphone est ce qui permet d'envoyer le SMS et de demander le consentement.
 - **Format du téléphone :** E.164 (un `+`, l'indicatif du pays, puis le numéro, sans espaces ni `0` initial). Raison: quelqu'un qui habite près d'une frontière peut avoir un numéro belge, donc je dois garder l'indicatif, et `07 89 65 21 45` et `+33 7 89 65 21 45` doivent être le même numéro. On **stocke** le numéro propre et l'écran peut l'**afficher** avec des espaces. Dans le tableur j'écris `(+)` parce qu'Excel n'accepte pas un `+` au début.
 
@@ -203,23 +203,23 @@ Une colonne en plus par table (un peu de place) et il faut conserver l'unicité 
 
 | Table | Clé primaire | Index unique (clé fonctionnelle) |
 |---|---|---|
-| `t_users` | `id` | `email_address` |
-| `t_animals` | `id` | (`user_id`, `animal_name`) |
-| `t_trusted_persons` | `id` | (`user_id`, `trusted_person_phone_number`) |
-| `t_veterinarians` | `id` | (`user_id`, `veterinarian_firstname`, `veterinarian_name`) |
-| `t_consents` | `id` | (`trusted_person_id`, `consent_date`) |
-| `t_passwords_reset` | `id` | (`user_id`, `password_token`) |
-| `t_contact_messages` | `id` | (`contact_email`, `contact_date`) |
-| `t_types` | `id` | `animal_type` |
-| `t_races` | `id` | (`type_id`, `race_name`) |
-| `t_colors` | `id` | `color_name` |
+| `t_users` | `user_id` | `email_address` |
+| `t_animals` | `animal_id` | (`user_id`, `animal_name`) |
+| `t_trusted_persons` | `trusted_person_id` | (`user_id`, `trusted_person_phone_number`) |
+| `t_veterinarians` | `veterinarian_id` | (`user_id`, `veterinarian_firstname`, `veterinarian_name`) |
+| `t_consents` | `consent_id` | (`trusted_person_id`, `consent_date`) |
+| `t_passwords_reset` | `password_reset_id` | (`user_id`, `password_token`) |
+| `t_contact_messages` | `contact_message_id` | (`contact_email`, `contact_date`) |
+| `t_types` | `type_id` | `animal_type` |
+| `t_races` | `race_id` | (`type_id`, `race_name`) |
+| `t_colors` | `color_id` | `color_name` |
 | `t_animal_colors` | (`animal_id`, `color_id`) | sans objet (association) |
 
-Dans `t_animals`, la contrainte "le vétérinaire d'un animal doit dépendre du même utilisateur" reste à garantir, car la clé étrangère vers le vétérinaire ne contiendra plus l'e-mail: qui est une chose que je dois traiter au niveau physique (MPD).
+Avec les clés de substitution, la clé étrangère vers le vétérinaire ne contient plus l'e-mail, donc la contrainte "le vétérinaire d'un animal doit dépendre du même utilisateur" n'est plus garantie automatiquement. J'ai réglé ce problème au niveau physique (MPD) avec la clé étrangère composée (voir section 9).
 
 ## 7. Choix du SGBD : PostgreSQL
 
-Le référentiel du titre ne impose aucun SGBD: il demande de concevoir et de mettre en place une base de données relationnelle (règles de nommage, intégrité des données, utilisateurs et droits, jeu d'essai). Le choix est donc le mien et je le justifie.
+Le référentiel du titre n'impose aucun SGBD: il demande de concevoir et de mettre en place une base de données relationnelle (règles de nommage, intégrité des données, utilisateurs et droits, jeu d'essai). Le choix est donc le mien et je le justifie.
 
 ### Les trois raisons de mon choix
 1. **Une compétence utile en entreprise.** Mon entreprise d'alternance est dans le secteur bancaire, avec plusieurs SGBD issus de fusions d'entreprises différentes. Ce qui compte pour moi, c'est de savoir écrire du SQL qui passe d'un SGBD à l'autre: les concepts restent les mêmes, seules des petites choses changent dans la syntaxe (types, auto-incrément, gestion des droits).
@@ -233,7 +233,7 @@ Looping génère un script générique qui ne s'exécute pas tel quel dans Postg
 |---|---|---|
 | `LOGICAL` (colonne `animal_dewormer`) | `BOOLEAN` | `LOGICAL` n'existe pas en SQL standard, PostgreSQL a un vrai type booléen. |
 | `DATETIME` | `TIMESTAMP WITH TIME ZONE` (`timestamptz`) | `DATETIME` n'existe pas dans PostgreSQL. `timestamptz` enregistre l'instant (converti en UTC) et l'affiche selon le fuseau de la session : utile pour dater de façon fiable les messages, les demandes et les consentements (preuve RGPD). |
-| Clé primaire `id` à générer | `id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` | Forme recommandée depuis PostgreSQL 10 (plutôt que `SERIAL`). `ALWAYS` empêche d'insérer un `id` à la main : il n'a aucun sens métier. |
+| Clé primaire `id` à générer | `user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` | Forme recommandée depuis PostgreSQL 10 (plutôt que `SERIAL`). `ALWAYS` empêche d'insérer un `id` à la main : il n'a aucun sens métier. |
 
 ### Utilisateurs et droits (PostgreSQL)
 
@@ -272,7 +272,7 @@ Sources consultées :
 | Rôle | `CHECK` : `user` ou `admin` | |
 | Mot de passe | colonne `TEXT` | on stocke un **hash**, jamais le mot de passe en clair |
 
-**Limite connue :** sans colonne "pays", la base ne peut pas distinguer un code belge `1000` d'un code français `01000` saisi sans son zéro. C'est acceptable pour un MVP pour l'instant et le pays pourra être ajouté plus tard. Le backend mettra le préfixe `AD` en majuscules avant l'enregistrement.
+**Limite connue :** sans colonne "pays", la base ne peut pas distinguer un code belge `1000` d'un code français `01000` saisi sans son zéro. C'est acceptable pour l'instant et le pays pourra être ajouté plus tard. Le backend mettra le préfixe `AD` en majuscules avant l'enregistrement.
 
 ### Code postal et ville séparés
 `code postal et ville` était une seule colonne. Je l'ai séparée en `veterinarian_postcode` et `veterinarian_city`, pour pouvoir chercher "les vétérinaires du 44" ou "de Nantes" et pour éviter les écritures différentes (`44100` / `44 100`).
@@ -310,7 +310,7 @@ CONSTRAINT fk_animals_veterinarian FOREIGN KEY (veterinarian_id, user_id)
 
 - **Messages de contact :** je les conserve après la suppression du compte au titre de l'**intérêt légitime** (preuve du service rendu, défense en cas de litige). Ils contiennent l'e-mail et le texte, donc des données personnelles : leur conservation doit être **limitée dans le temps**. La durée sera fixée d'après les recommandations de la CNIL ([CNIL Source](https://www.cnil.fr/fr/passer-laction/les-durees-de-conservation-des-donnees)).
 - **Autres données à durée de vie limitée:** les tokens de réinitialisation expirés.
-- **Choix technique:** la suppression automatique est faite par une **tâche planifiée dans le backend Python**, pas dans la base. La logique de durée est plus facile à tester et à modifier, et elle reste **portable** si je change de SGBD (aucune extension propre à PostgreSQL). Cela suppose que le rôle  "application" ait le droit `DELETE`.
+- **Choix technique:** la suppression automatique est faite par une **tâche planifiée dans le backend Python**, pas dans la base. La logique de durée est plus facile à tester et à modifier, et elle reste **portable** si je change de SGBD (aucune extension propre à PostgreSQL). Cela suppose que le rôle "application" ait le droit `DELETE`.
 
 ## 12. Statut de l'alerte (`user_status`)
 
@@ -323,7 +323,7 @@ La colonne décrit l'alerte **en cours**. Quand elle est résolue, l'utilisateur
 | `trusted_person_pending` | message envoyé à la personne de confiance | elle répond > `ok` |
 | `holiday_mode` | alerte en pause | retour de vacances > `ok` |
 
-Le statut du consentement (`consent_status`) est séparé : `pending`, `accepted`, `refused`. Une contrainte vérifie que "en attente" correspond bien à  "pas de date de réponse".
+Le statut du consentement (`consent_status`) est séparé : `pending`, `accepted`, `refused`. Une contrainte vérifie que "en attente" correspond bien à "pas de date de réponse".
 
 ## 13. État du script
 
