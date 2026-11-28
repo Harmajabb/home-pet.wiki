@@ -243,7 +243,7 @@ Je crée deux rôles dans la base, selon le principe du moindre privilège:
 | **Application** (utilisé par le backend Python) | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | aucun: il ne peut ni créer, ni modifier, ni supprimer une table |
 | **Administrateur** (moi, pour gérer la base) | tous | créer, modifier et supprimer les tables (`DROP`) |
 
-Pourquoi: l'application doit pouvoir supprimer des lignes (une fiche animal, une personne de confiance, un token expiré), mais jamais supprimer une table ce qui serait irréversible. Les droits sont donnés avec `CREATE ROLE` et `GRANT`. Le droit de supprimer une table appartient au **propriétaire** de la table, donc c'est le rôle administrateur qui crée les tables.
+Pourquoi: l'application doit pouvoir supprimer des lignes (une fiche animal, une personne de confiance, un token expiré), mais jamais supprimer une table ce qui serait irréversible. Les droits sont donnés avec `CREATE ROLE` et `GRANT`. Le droit de supprimer une table appartient **à tout propriétaire de l'objet, donc un propriétaire ou un superutilisateur** de la table, donc c'est le rôle administrateur qui crée les tables.
 
 Sources consultées :
 - [GRANT](https://www.postgresql.org/docs/current/sql-grant.html)
@@ -252,6 +252,7 @@ Sources consultées :
 - [Datetime PostgreSQL](https://docs.postgresql.fr/18/functions-datetime.html)
 - [Logical operators](https://www.postgresql.org/docs/current/functions-logical.html)
 - [ID](https://www.postgresql.org/docs/current/ddl-identity-columns.html)
+- [Droit](https://docs.postgresql.fr/18/ddl-priv.html)
 
 **Points restant à régler :**
 - `t_animals` a deux colonnes e-mail (le propriétaire et l'utilisateur du vétérinaire) qui doivent toujours être égales à cause de la contrainte d'inclusion: à fusionner dans le SQL (niveau physique).
