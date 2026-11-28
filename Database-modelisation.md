@@ -27,7 +27,7 @@ La personne qui utilise l'application et renseigne les informations sur son anim
 | numéro de téléphone | texte | non | oui | format E.164 (voir plus bas) |
 | rôle | texte | non | oui | `user` ou `admin` |
 | dernière connexion | date | non | oui | avec heures et secondes (nécessaire pour la règle des 48h) |
-| statut | texte | non | oui | statut du SMS envoyé à l'utilisateur (exemples: envoyé, a répondu) |
+| statut | texte | non | oui | `pending`, `accepted`, `refused` |
  
 ### ANIMAL
 | Donnée | Type | Identifiant | Obligatoire | Précisions |
@@ -65,7 +65,8 @@ Le type, la race et la couleur ne sont pas des propriétés d'ANIMAL: ce sont de
 | nom | texte | **oui (relatif à l'utilisateur)** | oui | |
 | téléphone | texte | non | oui | format E.164 |
 | adresse | texte | non | oui | |
-| code postal et ville | texte | non | oui | |
+| code postal | texte | non | oui | |
+| ville | texte | non | oui | |
 | spécialité | texte | non | non | |
 | notes | texte | non | non | |
  
@@ -152,7 +153,7 @@ Toute date utilisée pour un identifiant ou une échéance (dernière connexion,
  
 ## 4. MCD
  
-![Modèle Conceptuel de Données de HomePet](https://i77.servimg.com/u/f77/19/56/54/71/mcd_lo12.png)
+![Modèle Conceptuel de Données de HomePet](https://i77.servimg.com/u/f77/19/56/54/71/mcd_lo13.png)
  
 | Relation | Entité A | Entité B | Remarques |
 |---|---|---|---|
@@ -171,7 +172,7 @@ Toute date utilisée pour un identifiant ou une échéance (dernière connexion,
  
 ## 5. Modèle logique:
  
-![Modèle Logique de Données de HomePet](https://i77.servimg.com/u/f77/19/56/54/71/mld_lo12.png)
+![Modèle Logique de Données de HomePet](https://i77.servimg.com/u/f77/19/56/54/71/mld_lo13.png)
 
 Le MLD et le script SQL ont été générés avec Looping et correspondent au MCD (clés primaires et clés étrangères composées pour tous les identifiants relatifs, clés étrangères facultatives quand le lien est facultatif).
 
@@ -331,6 +332,5 @@ Le script de création a été exécuté sur une base PostgreSQL de test: les 11
 **Reste à faire :**
 - Écrire les rôles et les droits (`CREATE ROLE`, `GRANT`) : rôle "application" avec `SELECT`, `INSERT`, `UPDATE`, `DELETE`, rôle "administrateur" propriétaire des tables.
 - Écrire le jeu d'essai (quelques lignes de vraies données).
-- Mettre à jour le dictionnaire de données et le MCD (code postal et ville séparés, valeurs des statuts).
 - Fixer le délai avant l'envoi à la personne de confiance et les durées de conservation.
  
