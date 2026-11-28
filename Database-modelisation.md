@@ -169,14 +169,56 @@ Toute date utilisée pour un identifiant ou une échéance (dernière connexion,
  
 **Contrainte d'inclusion (I):** si un animal est relié à un vétérinaire (« suivre »), ce vétérinaire doit être consulté par le même utilisateur que celui qui possède l'animal (« posséder » et « consulter »).
  
-## 5. Modèle logique et SQL: état d'avancement
+## 5. Modèle logique:
  
+![Modèle Logique de Données de HomePet](https://i77.servimg.com/u/f77/19/56/54/71/mld_lo12.png)
+
 Le MLD et le script SQL ont été générés avec Looping et correspondent au MCD (clés primaires et clés étrangères composées pour tous les identifiants relatifs, clés étrangères facultatives quand le lien est facultatif).
+
+## 6. Clés primaires naturelles composites ou clés de substitution (`id`)
+
+### Le problème
+Dans mon MLD généré par Looping, les clés primaires sont les identifiants naturels du MCD. Beaucoup sont **composées** et se **propagent** dans les autres tables. Par exemple, `t_consents` a une clé primaire de 3 colonnes (`email_address`, `trusted_person_phone_number`, `consent_date`) et la clé étrangère vers `t_trusted_persons` en contient 2.
+
+### Les options
+1. **Garder les clés naturelles composites** comme clés primaires et étrangères.
+2. **Ajouter une clé de substitution `id`** (entier incrémenté, sans sens métier) comme clé primaire, en gardant l'identifiant naturel dans la table avec un **index unique** et `NOT NULL`. Les clés étrangères pointent alors vers l'`id`.
+
+### Les trois avantages de la clé de substitution (Cf: Conception et modélisation de bases de données relationnelles - Partie 2) appliqués à mon projet
+- **Simplicité:** une clé simple remplace des clés composées. Dans `t_consents`, la clé étrangère vers la personne de confiance passe de 2 colonnes à une seule (`trusted_person_id`) et les jointures sont plus faciles à écrire et à lire.
+- **Performance:** comparer des entiers est plus efficace que comparer des chaînes de caractères, surtout composées (par exemple un e-mail de 250 caractères).
+- **Évolution:** si une clé naturelle change, l'impact reste limité à une seule table.
+
+### Mon argument principal: le changement d'adresse e-mail
+L'adresse e-mail, clé naturelle de `t_users`, est reprise dans **7 tables** (`t_animals`, `t_trusted_persons`, `t_veterinarians`, `t_consents`, `t_passwords_reset`, `t_contact_messages`, `t_animal_colors`). Si un utilisateur change d'adresse: **7 tables** seraient impactées. Avec un `id`, l'adresse change dans **une seule table** (`t_users`) et le lien avec toutes les autres reste intact.
+
+### L'inconvénient et comment je le gère
+Une colonne en plus par table (un peu de place) et il faut conserver l'unicité métier avec un index unique sur l'ancienne clé naturelle, sinon l'`id` seul n'empêcherait pas, par exemple, deux animaux « Tam » pour le même propriétaire.
+
+### Ma décision
+- **`id` + index unique sur la clé fonctionnelle** pour toutes les tables qui représentent un objet métier.
+- **Pas d'`id` pour `t_animal_colors`**: c'est une table d'association, elle n'a pas d'identité naturelle comme le cours le précise. Sa clé primaire est la combinaison de ses deux clés étrangères.
+- Pour les tables jamais référencées par une autre (`t_consents`, `t_passwords_reset`, `t_contact_messages`), je mets quand même un `id`: cela garde une convention homogène et permet à une évolution future (par exemple un administrateur qui désigne un message précis) de fonctionner sans modifier la structure.
+
+| Table | Clé primaire | Index unique (clé fonctionnelle) |
+|---|---|---|
+| `t_users` | `id` | `email_address` |
+| `t_animals` | `id` | (`user_id`, `animal_name`) |
+| `t_trusted_persons` | `id` | (`user_id`, `trusted_person_phone_number`) |
+| `t_veterinarians` | `id` | (`user_id`, `veterinarian_firstname`, `veterinarian_name`) |
+| `t_consents` | `id` | (`trusted_person_id`, `consent_date`) |
+| `t_passwords_reset` | `id` | (`user_id`, `password_token`) |
+| `t_contact_messages` | `id` | (`contact_email`, `contact_date`) |
+| `t_types` | `id` | `animal_type` |
+| `t_races` | `id` | (`type_id`, `race_name`) |
+| `t_colors` | `id` | `color_name` |
+| `t_animal_colors` | (`animal_id`, `color_id`) | sans objet (association) |
+
+Dans `t_animals`, la contrainte "le vétérinaire d'un animal doit dépendre du même utilisateur" reste à garantir, car la clé étrangère vers le vétérinaire ne contiendra plus l'e-mail: qui est une chose que je dois traiter au niveau physique (MPD).
  
 **Points restant à régler :**
 - Remplacer le type `LOGICAL` (qui n'est pas du vrai SQL) par un type booléen, une fois le SGBD choisi (il décidera aussi de `DATETIME`).
 - `t_animals` a deux colonnes e-mail (le propriétaire et l'utilisateur du vétérinaire) qui doivent toujours être égales à cause de la contrainte d'inclusion: à fusionner dans le SQL (niveau physique).
-- Choisir entre des clés primaires naturelles composites et des clés de substitution `id` (MPD), en gardant les clés naturelles uniques.
 - Choisir le SGBD (demander à l'entreprise où je travaillerai).
 - Questions ouvertes: séparer ou non « code postal et ville » et les valeurs exactes des deux colonnes `statut`.
  
