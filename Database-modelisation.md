@@ -254,7 +254,83 @@ Sources consultées :
 - [ID](https://www.postgresql.org/docs/current/ddl-identity-columns.html)
 - [Droit](https://docs.postgresql.fr/18/ddl-priv.html)
 
-**Points restant à régler :**
-- `t_animals` a deux colonnes e-mail (le propriétaire et l'utilisateur du vétérinaire) qui doivent toujours être égales à cause de la contrainte d'inclusion: à fusionner dans le SQL (niveau physique).
-- Questions ouvertes: séparer ou non « code postal et ville » et les valeurs exactes des deux colonnes `statut`.
+## 8. Passage au modèle physique (MPD): conventions
+
+### Nommage
+- Tables au pluriel avec le préfixe `t_` (`t_users`, `t_animals`...), colonnes en anglais et en minuscules.
+- Clé primaire de substitution nommée d'après la table: `user_id`, `animal_id`, `race_id`, `veterinarian_id`... Dans les tables enfants, la clé étrangère garde **le même nom** que la clé primaire référencée (par exemple `user_id` dans `t_animals`). Ainsi chaque nom de colonne est lisible sans ambiguïté dans les jointures.
+- Les **valeurs** stockées (statuts, rôles, sexe) sont des codes en anglais (`pending`, `accepted`, `ok`...). C'est l'interface qui les affiche en français.
+- Chaque règle de validité est portée par la base elle-même (`NOT NULL`, `UNIQUE`, `CHECK`, clés étrangères), pas seulement par le backend.
+
+### Formats vérifiés par la base
+| Donnée | Règle | Pourquoi |
+|---|---|---|
+| Téléphone (utilisateur, personne de confiance, vétérinaire) | `CHECK` E.164 : `+`, puis 2 à 15 chiffres, sans espace | une forme unique stockée, l'affichage ajoute les espaces |
+| Adresse e-mail de l'utilisateur | index unique sur `lower(email_address)` | `Tam@x.fr` et `tam@x.fr` sont la même adresse |
+| Code postal du vétérinaire | `CHECK` : 4 ou 5 chiffres, ou `AD` suivi de 3 chiffres | couvre la France et ses voisins (BE, LU, DE, CH, IT, ES, MC, AD), sans espace |
+| Rôle | `CHECK` : `user` ou `admin` | |
+| Mot de passe | colonne `TEXT` | on stocke un **hash**, jamais le mot de passe en clair |
+
+**Limite connue :** sans colonne "pays", la base ne peut pas distinguer un code belge `1000` d'un code français `01000` saisi sans son zéro. C'est acceptable pour un MVP pour l'instant et le pays pourra être ajouté plus tard. Le backend mettra le préfixe `AD` en majuscules avant l'enregistrement.
+
+### Code postal et ville séparés
+`code postal et ville` était une seule colonne. Je l'ai séparée en `veterinarian_postcode` et `veterinarian_city`, pour pouvoir chercher "les vétérinaires du 44" ou "de Nantes" et pour éviter les écritures différentes (`44100` / `44 100`).
+
+## 9. La contrainte d'inclusion en SQL
+
+Dans le MCD, un animal ne peut être suivi que par un vétérinaire qui dépend du **même utilisateur** que lui. Avec les clés de substitution, cette règle est garantie par une **clé étrangère composée** :
+
+```sql
+-- dans t_veterinarians : cible de la clé étrangère composée
+CONSTRAINT uq_veterinarians_vet_user UNIQUE (veterinarian_id, user_id)
+
+-- dans t_animals
+CONSTRAINT fk_animals_veterinarian FOREIGN KEY (veterinarian_id, user_id)
+    REFERENCES t_veterinarians (veterinarian_id, user_id)
+    ON DELETE SET NULL (veterinarian_id)
+```
+
+- Une clé étrangère sur deux colonnes ne peut référencer qu'un **couple unique**: d'où la contrainte `UNIQUE (veterinarian_id, user_id)` dans `t_veterinarians`.
+- Le vétérinaire est **facultatif** pour un animal (0,1). Quand une colonne d'une clé étrangère est `NULL`, PostgreSQL ne vérifie pas cette clé (`MATCH SIMPLE`, comportement par défaut): un animal sans vétérinaire est donc accepté.
+- Dans ce cas, c'est la **deuxième** clé étrangère, simple (`user_id` vers `t_users`), qui garantit que le propriétaire existe et le `NOT NULL` sur `user_id` garantit qu'il y en a toujours un.
+- Si le vétérinaire est supprimé, `ON DELETE SET NULL (veterinarian_id)` met seulement `veterinarian_id` à `NULL`: l'animal garde son propriétaire.
+
+## 10. Règles de suppression (`ON DELETE`)
+
+| Relation | Règle | Pourquoi |
+|---|---|---|
+| utilisateur -> animaux, personnes de confiance, vétérinaires, demandes de réinitialisation | `CASCADE` | ces données dépendent de l'utilisateur : si le compte est supprimé, elles n'ont plus de raison d'exister |
+| personne de confiance -> consentements ; animal -> couleurs de l'animal | `CASCADE` | ils n'ont de sens que rattachés à leur parent |
+| utilisateur -> messages de contact | `SET NULL` | le message est une trace figée (e-mail tel qu'il était ce jour-là): il reste, mais n'est plus relié à un compte |
+| vétérinaire -> animaux | `SET NULL (veterinarian_id)` | l'animal reste, il perd seulement son vétérinaire |
+| type -> races ; race -> animaux ; couleur -> couleurs des animaux | `RESTRICT` | ce sont des listes gérées par un administrateur: on refuse de supprimer une valeur encore utilisée, il faut d'abord gérer les lignes qui la référencent |
+
+## 11. Conservation des données et suppression automatisée
+
+- **Messages de contact :** je les conserve après la suppression du compte au titre de l'**intérêt légitime** (preuve du service rendu, défense en cas de litige). Ils contiennent l'e-mail et le texte, donc des données personnelles : leur conservation doit être **limitée dans le temps**. La durée sera fixée d'après les recommandations de la CNIL ([CNIL Source](https://www.cnil.fr/fr/passer-laction/les-durees-de-conservation-des-donnees)).
+- **Autres données à durée de vie limitée:** les tokens de réinitialisation expirés.
+- **Choix technique:** la suppression automatique est faite par une **tâche planifiée dans le backend Python**, pas dans la base. La logique de durée est plus facile à tester et à modifier, et elle reste **portable** si je change de SGBD (aucune extension propre à PostgreSQL). Cela suppose que le rôle  "application" ait le droit `DELETE`.
+
+## 12. Statut de l'alerte (`user_status`)
+
+La colonne décrit l'alerte **en cours**. Quand elle est résolue, l'utilisateur revient à `ok` (je n'ai pas gardé d'états `checked` ni `trusted_person_checked`: ils n'auraient rien changé pour le backend et c'est cohérent avec mon choix de ne pas faire une table d'alerte pour le MVP).
+
+| Code | Signification | Passe à l'état suivant quand... |
+|---|---|---|
+| `ok` | pas d'alerte en cours (**valeur par défaut**) | 48 h sans connexion > `checking` ; activation du mode vacances > `holiday_mode` |
+| `checking` | SMS envoyé à l'utilisateur | il clique > `ok` ; pas de clic après un délai *(à définir)* > `trusted_person_pending` |
+| `trusted_person_pending` | message envoyé à la personne de confiance | elle répond > `ok` |
+| `holiday_mode` | alerte en pause | retour de vacances > `ok` |
+
+Le statut du consentement (`consent_status`) est séparé : `pending`, `accepted`, `refused`. Une contrainte vérifie que "en attente" correspond bien à  "pas de date de réponse".
+
+## 13. État du script
+
+Le script de création a été exécuté sur une base PostgreSQL de test: les 11 tables se créent et les contraintes refusent bien les cas incorrects (animal relié au vétérinaire d'un autre utilisateur, deux animaux de même nom pour un même propriétaire, statut ou téléphone invalide, consentement "en attente" avec une date de réponse).
+
+**Reste à faire :**
+- Écrire les rôles et les droits (`CREATE ROLE`, `GRANT`) : rôle "application" avec `SELECT`, `INSERT`, `UPDATE`, `DELETE`, rôle "administrateur" propriétaire des tables.
+- Écrire le jeu d'essai (quelques lignes de vraies données).
+- Mettre à jour le dictionnaire de données et le MCD (code postal et ville séparés, valeurs des statuts).
+- Fixer le délai avant l'envoi à la personne de confiance et les durées de conservation.
  
