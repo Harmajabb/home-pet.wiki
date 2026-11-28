@@ -27,7 +27,7 @@ La personne qui utilise l'application et renseigne les informations sur son anim
 | numéro de téléphone | texte | non | oui | format E.164 (voir plus bas) |
 | rôle | texte | non | oui | `user` ou `admin` |
 | dernière connexion | date | non | oui | avec heures et secondes (nécessaire pour la règle des 48h) |
-| statut | texte | non | oui | `pending`, `accepted`, `refused` |
+| statut | texte | non | oui | `ok`, `checking`, `trusted_person_pending`, `holiday_mode` |
  
 ### ANIMAL
 | Donnée | Type | Identifiant | Obligatoire | Précisions |
