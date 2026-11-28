@@ -215,10 +215,45 @@ Une colonne en plus par table (un peu de place) et il faut conserver l'unicité 
 | `t_animal_colors` | (`animal_id`, `color_id`) | sans objet (association) |
 
 Dans `t_animals`, la contrainte "le vétérinaire d'un animal doit dépendre du même utilisateur" reste à garantir, car la clé étrangère vers le vétérinaire ne contiendra plus l'e-mail: qui est une chose que je dois traiter au niveau physique (MPD).
- 
+
+## 7. Choix du SGBD : PostgreSQL
+
+Le référentiel du titre ne impose aucun SGBD: il demande de concevoir et de mettre en place une base de données relationnelle (règles de nommage, intégrité des données, utilisateurs et droits, jeu d'essai). Le choix est donc le mien et je le justifie.
+
+### Les trois raisons de mon choix
+1. **Une compétence utile en entreprise.** Mon entreprise d'alternance est dans le secteur bancaire, avec plusieurs SGBD issus de fusions d'entreprises différentes. Ce qui compte pour moi, c'est de savoir écrire du SQL qui passe d'un SGBD à l'autre: les concepts restent les mêmes, seules des petites choses changent dans la syntaxe (types, auto-incrément, gestion des droits).
+2. **Une association fréquente avec ma stack.** Mon application utilise Python côté serveur et Angular côté interface et PostgreSQL est souvent associé à ce type de projet.
+3. **Une base que je connais déjà.** J'ai déjà pratiqué PostgreSQL et MySQL, ce qui me permet d'avancer sur le MPD et de me concentrer sur la conception.
+
+### Les trois différences avec le script générique de Looping
+Looping génère un script générique qui ne s'exécute pas tel quel dans PostgreSQL. Voici ce que j'ai adapté :
+
+| Script générique de Looping | Équivalent PostgreSQL | Pourquoi |
+|---|---|---|
+| `LOGICAL` (colonne `animal_dewormer`) | `BOOLEAN` | `LOGICAL` n'existe pas en SQL standard, PostgreSQL a un vrai type booléen. |
+| `DATETIME` | `TIMESTAMP WITH TIME ZONE` (`timestamptz`) | `DATETIME` n'existe pas dans PostgreSQL. `timestamptz` enregistre l'instant (converti en UTC) et l'affiche selon le fuseau de la session : utile pour dater de façon fiable les messages, les demandes et les consentements (preuve RGPD). |
+| Clé primaire `id` à générer | `id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` | Forme recommandée depuis PostgreSQL 10 (plutôt que `SERIAL`). `ALWAYS` empêche d'insérer un `id` à la main : il n'a aucun sens métier. |
+
+### Utilisateurs et droits (PostgreSQL)
+
+Je crée deux rôles dans la base, selon le principe du moindre privilège:
+
+| Rôle | Droits sur les données (lignes) | Droits sur la structure (tables) |
+|---|---|---|
+| **Application** (utilisé par le backend Python) | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | aucun: il ne peut ni créer, ni modifier, ni supprimer une table |
+| **Administrateur** (moi, pour gérer la base) | tous | créer, modifier et supprimer les tables (`DROP`) |
+
+Pourquoi: l'application doit pouvoir supprimer des lignes (une fiche animal, une personne de confiance, un token expiré), mais jamais supprimer une table ce qui serait irréversible. Les droits sont donnés avec `CREATE ROLE` et `GRANT`. Le droit de supprimer une table appartient au **propriétaire** de la table, donc c'est le rôle administrateur qui crée les tables.
+
+Sources consultées :
+- [GRANT](https://www.postgresql.org/docs/current/sql-grant.html)
+- [CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html)
+- [Gestion des utilisateurs PostgreSQL (Linuxize)](https://linuxize.com/post/postgresql-user-management/)
+- [Datetime PostgreSQL](https://docs.postgresql.fr/18/functions-datetime.html)
+- [Logical operators](https://www.postgresql.org/docs/current/functions-logical.html)
+- [ID](https://www.postgresql.org/docs/current/ddl-identity-columns.html)
+
 **Points restant à régler :**
-- Remplacer le type `LOGICAL` (qui n'est pas du vrai SQL) par un type booléen, une fois le SGBD choisi (il décidera aussi de `DATETIME`).
 - `t_animals` a deux colonnes e-mail (le propriétaire et l'utilisateur du vétérinaire) qui doivent toujours être égales à cause de la contrainte d'inclusion: à fusionner dans le SQL (niveau physique).
-- Choisir le SGBD (demander à l'entreprise où je travaillerai).
 - Questions ouvertes: séparer ou non « code postal et ville » et les valeurs exactes des deux colonnes `statut`.
  
