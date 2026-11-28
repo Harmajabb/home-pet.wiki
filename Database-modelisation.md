@@ -333,4 +333,4 @@ Le script de création a été exécuté sur une base PostgreSQL de test: les 11
 - Écrire les rôles et les droits (`CREATE ROLE`, `GRANT`) : rôle "application" avec `SELECT`, `INSERT`, `UPDATE`, `DELETE`, rôle "administrateur" propriétaire des tables.
 - Écrire le jeu d'essai (quelques lignes de vraies données).
 - Fixer le délai avant l'envoi à la personne de confiance et les durées de conservation.
- 
+- parler de plusieurs personnes de confiance dans first step l'autre wiki
