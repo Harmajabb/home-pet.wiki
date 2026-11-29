@@ -373,7 +373,63 @@ Ces tests montrent que le backend peut gérer les **données** (lignes) mais jam
 
 Le script de création (base, rôles, tables, droits) a été exécuté sur une base **PostgreSQL 18**, sans erreur: les 11 tables et les 5 index se créent, les contraintes refusent bien les cas incorrects (animal relié au vétérinaire d'un autre utilisateur, deux animaux de même nom pour un même propriétaire, statut ou téléphone invalide, consentement "en attente" avec une date de réponse) et les droits des deux rôles ont été testés (section 13).
 
+## 14. Jeu d'essai
+
+Le jeu d'essai remplit la base avec des données fictives. Il sert à vérifier que la base fonctionne et que mes choix de conception tiennent. Il est exécuté avec le rôle `homepet_application`, comme le fera le backend.
+
+### Scripts et ordre d'exécution
+
+| Fichier | Rôle utilisé | Contenu |
+|---|---|---|
+| `00-suppression.sql` | `postgres` | supprime la base `homepet` et les deux rôles (permet de repartir de zéro) |
+| `01-creation-role-table.sql` | `postgres`, puis `homepet_admin` | crée la base, les rôles, les 11 tables et les droits |
+| `02-jeu-essai.sql` | `homepet_application` | insère les données, les vérifie, puis tente des insertions qui doivent échouer |
+| `03-verification-droit-table.sql` | `homepet_application` | prouve les droits du rôle (voir section 13) |
+
+Le jeu d'essai est lancé **avant** la vérification des droits: la colonne `IDENTITY` ne revient jamais en arrière (section 13), donc les `id` du jeu d'essai commencent bien à 1.
+
+### Données insérées
+
+3 utilisateurs, 5 types, 12 races, 5 couleurs, 2 vétérinaires, 4 animaux, 5 liens animal-couleur, 1 personne de confiance, 2 consentements et 2 messages de contact. Les `id` sont générés par la base: le script ne les écrit jamais et retrouve chaque ligne par sa clé fonctionnelle (e-mail, nom...).
+
+### Situations démontrées
+
+| # | Situation | Données | Ce que ça prouve |
+|---|---|---|---|
+| 1 | Identifiant relatif | Marie et Léah ont chacune un chien « Rex » | le nom d'un animal n'est unique que chez un même propriétaire |
+| 2 | Vétérinaire non partagé | le Dr Paul Garnier existe une fois pour Marie, une fois pour Léah, avec des notes différentes; chaque Rex est suivi par le Garnier de son propriétaire | la contrainte d'inclusion (section 9) |
+| 3 | Plusieurs à plusieurs | Rex de Marie : noir + blanc; Rex de Léah: noir + marron; Mina: roux; Bulle: aucune | une couleur sert à plusieurs animaux ("noir": 2), un animal peut n'avoir aucune couleur |
+| 4 | Liens facultatifs | Bulle, le poisson rouge de Yolande, n'a pas de vétérinaire; Claire, visiteuse sans compte, envoie un message de contact | `veterinarian_id` et `user_id` (dans `t_contact_messages`) acceptent `NULL` |
+| 5 | Historique | Yolande demande à Marc d'être sa personne de confiance: refus le 3 novembre, puis acceptation le 10 novembre | plusieurs lignes dans `t_consents` pour une même personne de confiance |
+| 6 | Race relative au type | "Croisé" existe pour le chien et pour le chat | une race est identifiée par son nom **et** son type |
+
+La personne de confiance et sa première demande de consentement sont insérées dans une même **transaction** (`BEGIN` / `COMMIT`): on n'a jamais l'une sans l'autre (cardinalité 1,n du MCD).
+
+### Cas refusés
+
+Chacune de ces commandes doit échouer. Résultats obtenus sur PostgreSQL 18:
+
+| # | Commande | Contrainte qui refuse |
+|---|---|---|
+| 1 | un 2ᵉ "Rex" pour Marie | `uq_animals_user_name` |
+| 2 | relier le Rex de Léah au Dr Garnier de Marie | `fk_animals_veterinarian` (clé étrangère composée) |
+| 3 | la même couleur deux fois pour le même animal | `pk_animal_colors` |
+| 4 | un consentement "en attente" avec une date de réponse | `ck_consents_response` |
+| 5 | un 2ᵉ "Croisé" pour le chien | `uq_races_type_race` |
+
+### Encodage des caractères
+
+Pendant les premiers essais, les accents étaient enregistrés abîmés: « Croisé » avait **7** caractères au lieu de 6. Sous Windows, ma session psql utilise par défaut l'encodage `WIN1252`, alors que la base (`server_encoding`) et mes fichiers sont en `UTF8`. Le serveur recevait donc des octets mal interprétés.
+
+- **Correction :** `SET client_encoding = 'UTF8';` placé **juste après chaque connexion**. Il est écrit après le `\c`, car `\c` ouvre une nouvelle connexion qui repart des réglages par défaut.
+- **Vérification :** `length('Croisé')` renvoie bien 6.
+- **Limite :** certains terminaux Windows affichent encore mal les accents. Seul l'affichage est concerné, pas les données enregistrées.
+
+## 15. État du script
+
+Les quatre scripts (suppression, création, jeu d'essai, vérification des droits) ont été exécutés dans l'ordre sur une base **PostgreSQL 18**: les 11 tables, les contraintes, les droits des deux rôles et le jeu d'essai fonctionnent comme prévu.
+
 **Reste à faire :**
-- Écrire le jeu d'essai (quelques lignes de vraies données).
 - Fixer le délai avant l'envoi à la personne de confiance et les durées de conservation.
+- Rédiger le README (ordre des scripts, `\password`, `.env`).
 - parler de plusieurs personnes de confiance dans first step l'autre wiki
