@@ -431,5 +431,4 @@ Les quatre scripts (suppression, création, jeu d'essai, vérification des droit
 
 **Reste à faire :**
 - Fixer le délai avant l'envoi à la personne de confiance et les durées de conservation.
-- Rédiger le README (ordre des scripts, `\password`, `.env`).
 - parler de plusieurs personnes de confiance dans first step l'autre wiki
