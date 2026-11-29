@@ -241,8 +241,8 @@ Je crée deux rôles dans la base, selon le principe du moindre privilège:
 
 | Rôle | Droits sur les données (lignes) | Droits sur la structure (tables) |
 |---|---|---|
-| **Application** (utilisé par le backend Python) | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | aucun: il ne peut ni créer, ni modifier, ni supprimer une table |
-| **Administrateur** (moi, pour gérer la base) | tous | créer, modifier et supprimer les tables (`DROP`) |
+| **Application** - `homepet_application` (utilisé par le backend Python) | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | aucun: il ne peut ni créer, ni modifier, ni supprimer une table |
+| **Administrateur** - `homepet_admin` (moi, pour gérer la base) | tous | créer, modifier et supprimer les tables (`DROP`) |
 
 Pourquoi: l'application doit pouvoir supprimer des lignes (une fiche animal, une personne de confiance, un token expiré), mais jamais supprimer une table ce qui serait irréversible. Les droits sont donnés avec `CREATE ROLE` et `GRANT`. Le droit de supprimer une table appartient **à tout propriétaire de l'objet, donc un propriétaire ou un superutilisateur** de la table, donc c'est le rôle administrateur qui crée les tables.
 
@@ -325,12 +325,55 @@ La colonne décrit l'alerte **en cours**. Quand elle est résolue, l'utilisateur
 
 Le statut du consentement (`consent_status`) est séparé : `pending`, `accepted`, `refused`. Une contrainte vérifie que "en attente" correspond bien à "pas de date de réponse".
 
-## 13. État du script
+## 13. Utilisateurs et droits : script et tests
 
-Le script de création a été exécuté sur une base PostgreSQL de test: les 11 tables se créent et les contraintes refusent bien les cas incorrects (animal relié au vétérinaire d'un autre utilisateur, deux animaux de même nom pour un même propriétaire, statut ou téléphone invalide, consentement "en attente" avec une date de réponse).
+### Les deux rôles
+
+| Rôle | Utilisé par | Droits |
+|---|---|---|
+| `homepet_admin` | moi, pour gérer la structure | propriétaire de la base et de toutes les tables: il les crée et peut les modifier ou les supprimer (`DROP`) |
+| `homepet_application` | le backend Python | `SELECT`, `INSERT`, `UPDATE`, `DELETE` sur toutes les tables, **sans aucun droit sur la structure** |
+
+Le script de création est exécuté avec `postgres` (superutilisateur) pour créer la base et les rôles, puis avec `homepet_admin` pour créer les tables: c'est ce qui le rend **propriétaire** des tables. Le rôle `homepet_application` reçoit ses droits avec un seul `GRANT`, à la fin du script.
+
+Le nom `homepet_application` remplace `homepet_member`: le rôle ne représente pas un membre du site mais le compte technique du backend.
+
+### Qui gère les listes (type, race, couleur)?
+
+Les listes sont gérées par un administrateur depuis l'application (voir la section 3). Or le backend se connecte à PostgreSQL avec **un seul rôle**, quel que soit l'humain qui utilise le site. PostgreSQL ne sait pas qui est "administrateur" de l'application: cette information est dans la colonne `user_role` de `t_users`, que seul le backend lit.
+
+- *Option A :* donner au rôle `homepet_application` les droits d'écriture sur les trois listes et faire vérifier par le backend que l'utilisateur est bien `admin` avant d'autoriser la modification.
+- *Option B :* créer un troisième rôle PostgreSQL, réservé à la gestion des listes.
+- *Choix :* **option A.** L'option B ajoute un rôle à gérer pour un gain faible: c'est le même backend qui détiendrait les deux mots de passe, donc une personne qui détourne le backend aurait accès aux deux rôles.
+- *Précaution:* le contrôle du rôle `admin` est fait **côté serveur** (backend), en plus de l'interface Angular car l'interface seule peut être contournée.
+
+### Mots de passe
+
+- Le script ne contient **aucun mot de passe**. Les rôles sont créés avec `LOGIN`, puis le mot de passe est saisi dans le terminal avec la commande psql `\password nom_du_rôle`: il n'est jamais écrit dans un fichier.
+- Chaque personne qui clone le projet choisit ses propres mots de passe. Ils sont renseignés dans le fichier `.env` du backend, qui est dans le `.gitignore`. Le README explique les étapes.
+
+### Tests des droits
+
+Les tests sont exécutés en étant connectée avec `homepet_application`. Résultats obtenus sur PostgreSQL 18 :
+
+| Test | Résultat attendu | Résultat obtenu |
+|---|---|---|
+| `INSERT`, `SELECT`, `UPDATE`, `DELETE` sur `t_users` | autorisé | `INSERT 0 1`, ligne retrouvée, `UPDATE 1`, `DELETE 1` |
+| `INSERT`, `SELECT`, `UPDATE`, `DELETE` sur `t_types` | autorisé (gestion des listes) | `INSERT 0 1`, ligne retrouvée, `UPDATE 1`, `DELETE 1`, puis `count` à 0 |
+| `CREATE TABLE t_test (...)` | refusé | `ERREUR: droit refusé pour le schéma public` |
+| `DROP TABLE t_types` | refusé | `ERREUR: doit être le propriétaire de la table t_types` |
+| `ALTER TABLE t_users ADD COLUMN ...` | refusé | `ERREUR: doit être le propriétaire de la table t_users` |
+| `TRUNCATE t_users` | refusé | `ERREUR: droit refusé pour la table t_users` |
+
+Ces tests montrent que le backend peut gérer les **données** (lignes) mais jamais la **structure** (tables), conformément au principe du moindre privilège.
+
+**À savoir:** le compteur d'un `GENERATED ALWAYS AS IDENTITY` ne revient jamais en arrière, même après un `DELETE`. Après ces tests, le prochain `type_id` ou `user_id` n'est donc plus 1. Le jeu d'essai sera fait sur une base recréée à partir de zéro.
+
+## 14. État du script
+
+Le script de création (base, rôles, tables, droits) a été exécuté sur une base **PostgreSQL 18**, sans erreur: les 11 tables et les 5 index se créent, les contraintes refusent bien les cas incorrects (animal relié au vétérinaire d'un autre utilisateur, deux animaux de même nom pour un même propriétaire, statut ou téléphone invalide, consentement "en attente" avec une date de réponse) et les droits des deux rôles ont été testés (section 13).
 
 **Reste à faire :**
-- Écrire les rôles et les droits (`CREATE ROLE`, `GRANT`) : rôle "application" avec `SELECT`, `INSERT`, `UPDATE`, `DELETE`, rôle "administrateur" propriétaire des tables.
 - Écrire le jeu d'essai (quelques lignes de vraies données).
 - Fixer le délai avant l'envoi à la personne de confiance et les durées de conservation.
 - parler de plusieurs personnes de confiance dans first step l'autre wiki
