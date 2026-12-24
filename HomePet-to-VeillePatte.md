@@ -46,7 +46,7 @@ Recherches du 24/12/2026 dans la [base Marques de l'INPI](https://www.inpi.fr/ba
 ## Limites connues
  
 - **Ces recherches ne prouvent pas que le nom est libre.** L'INPI précise que c'est une première étape, qui n'est pas suffisante.
-- **Un service au nom proche existe :** [Veille Sur Pattes](https://veille-sur-pattes.odoo.com/) propose de la garde de chiens et de chats à domicile. L'activité est différente (garde d'animaux et non alerte), mais le public est le même : une confusion est possible.
+- **Un service au nom proche existe :** [Veille Sur Pattes](https://www.instagram.com/veille_sur_pattes/) propose de la garde de chiens et de chats à domicile. L'activité est différente (garde d'animaux et non alerte), mais le public est le même : une confusion est possible.
 - **Tous les animaux n'ont pas de pattes :** l'application accepte aussi les poissons. J'utilise la patte comme symbole des animaux de compagnie en général.
  
 Pour un projet d'études non commercial, j'accepte ces limites. **Avant une mise en production**, il faudrait :
